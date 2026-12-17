@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../core/api.service';
 import { Category, Faq, Product, SocialLink } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-home',
@@ -16,9 +15,7 @@ export class HomeComponent implements OnInit {
   socialLinks: SocialLink[] = [];
   faqs: Faq[] = [];
   currentSeason = 'all';
-
   constructor(private api: ApiService) {}
-
   ngOnInit(): void {
     this.api
       .get<any>('/home')
@@ -34,7 +31,6 @@ export class HomeComponent implements OnInit {
       this.categories = res.categories;
     });
   }
-
   get seasonLabel(): string {
     if (this.currentSeason === 'winter') return 'الشتاء';
     if (this.currentSeason === 'summer') return 'الصيف';

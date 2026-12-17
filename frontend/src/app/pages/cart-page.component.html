@@ -1,20 +1,16 @@
     <div class="container">
       <h1 class="page-title">سلة المشتريات</h1>
-
       <div class="alert alert-warn" *ngIf="isAdmin">
         انت داخل بحساب أدمن، فالشراء مقفول على حسابك. تقدر تدير المتجر من
         <a routerLink="/admin">لوحة التحكم</a>.
       </div>
-
       <div class="alert alert-ok" *ngIf="!loggedIn">
         انت مش مسجل دخول، فالسلة محفوظة على المتصفح. لو سجلت دخول هننقلها لحسابك تلقائي،
         وإتمام الطلب محتاج تسجيل دخول.
       </div>
-
       <ng-container *ngIf="isAdmin">
         <div class="card empty">حساب الأدمن ملهوش سلة، الشراء للعملاء بس.</div>
       </ng-container>
-
       <ng-container *ngIf="!isAdmin && items.length; else empty">
         <div class="layout">
           <div class="card list">
@@ -30,7 +26,6 @@
                 <img [src]="item.img" [alt]="item.name" />
                 <div>
                   <a [routerLink]="['/product', item.slug]" class="name">{{ item.name }}</a>
-                  <!-- price change flag: red when the price went up, green when it went down -->
                   <div class="flags">
                     <span class="badge badge-red" *ngIf="item.isPriceChanged && item.isMoreExpensive">
                       السعر زاد من {{ item.savedPrice }} لـ {{ item.currentPrice }} ج.م
@@ -58,7 +53,6 @@
               <button class="btn btn-sm btn-outline" (click)="remove(item)">احذف</button>
             </div>
           </div>
-
           <aside class="card summary">
             <h3>ملخص الطلب</h3>
             <div class="line-row">
@@ -77,7 +71,6 @@
           </aside>
         </div>
       </ng-container>
-
       <ng-template #empty>
         <div class="card empty" *ngIf="!isAdmin">
           السلة فاضية.
@@ -85,4 +78,3 @@
         </div>
       </ng-template>
     </div>
-  

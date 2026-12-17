@@ -1,17 +1,13 @@
     <div class="container">
       <h1 class="page-title">إتمام الطلب</h1>
-
       <div class="alert alert-error" *ngIf="error">{{ error }}</div>
-
       <div class="alert alert-warn" *ngIf="isAdmin">
         حساب الأدمن مش بيشتري من المتجر، والـ API بيرفض أي طلب من حساب أدمن كمان.
         <a routerLink="/admin">روح للوحة التحكم</a>.
       </div>
-
       <div class="layout" *ngIf="!isAdmin && items.length; else empty">
         <form class="card form" (ngSubmit)="placeOrder()">
           <h3>بيانات التوصيل</h3>
-
           <div class="field" *ngIf="addresses.length">
             <label>اختار عنوان محفوظ</label>
             <select class="select" [(ngModel)]="selectedAddressId" name="address" (change)="pickAddress()">
@@ -21,7 +17,6 @@
               </option>
             </select>
           </div>
-
           <div class="field">
             <label>العنوان بالتفصيل</label>
             <textarea
@@ -31,22 +26,18 @@
               placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"
             ></textarea>
           </div>
-
           <div class="field">
             <label>رقم الموبايل</label>
             <input class="input" name="phone" [(ngModel)]="phone" placeholder="01xxxxxxxxx" />
           </div>
-
           <p class="muted small">
             الدفع كاش عند الاستلام. العنوان والموبايل بيتخزنوا مع الطلب زي ما هما، فأي تعديل بعد كده
             في البروفايل مش بيغيّر الطلبات القديمة.
           </p>
-
           <button class="btn wide" type="submit" [disabled]="saving">
             {{ saving ? 'بيتم تأكيد الطلب...' : 'تأكيد الطلب' }}
           </button>
         </form>
-
         <aside class="card summary">
           <h3>الطلب</h3>
           <div class="item" *ngFor="let i of items">
@@ -60,9 +51,7 @@
           <p class="muted small" *ngIf="!loggedIn">انت بتشتري كزائر. تقدر تسجل دخول بعد كده.</p>
         </aside>
       </div>
-
       <ng-template #empty>
         <div class="card empty" *ngIf="!isAdmin">مفيش حاجة في السلة تتحاسب عليها.</div>
       </ng-template>
     </div>
-  

@@ -4,7 +4,6 @@ import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
 import { Address } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-checkout-page',
@@ -18,17 +17,13 @@ export class CheckoutPageComponent implements OnInit {
   selectedAddressId = '';
   error = '';
   saving = false;
-
   constructor(
     private cart: CartService,
     private auth: AuthService,
     private api: ApiService,
     private router: Router
   ) {}
-
   ngOnInit(): void {
-    // checkout is for signed-in customers only; a guest is sent to login and
-    // brought back to the cart so the cart survives the trip
     if (!this.auth.isLoggedIn) {
       this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } });
       return;
@@ -44,31 +39,24 @@ export class CheckoutPageComponent implements OnInit {
       }
     }
   }
-
   get items() {
     return this.cart.items;
   }
-
   get total() {
     return this.cart.total;
   }
-
   get loggedIn() {
     return this.auth.isLoggedIn;
   }
-
   get isAdmin() {
     return this.auth.isAdmin;
   }
-
   pickAddress(): void {
     const found = this.addresses.find((a) => a._id === this.selectedAddressId);
     if (found) this.address = found.street + (found.apartment ? ' — ' + found.apartment : '');
   }
-
   placeOrder(): void {
     this.error = '';
-    // the API refuses a guest and an admin order; stop before calling it
     if (!this.auth.isLoggedIn) {
       this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } });
       return;

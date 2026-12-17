@@ -1,10 +1,8 @@
     <div class="container">
       <h1 class="page-title">طلباتي</h1>
-
       <div class="alert alert-ok" *ngIf="placed">
         تم تسجيل الطلب. هيتحول للتحضير خلال 24 ساعة، وهنكلمك على الرقم اللي كتبته.
       </div>
-
       <div class="orders" *ngIf="orders.length; else empty">
         <div class="card order" *ngFor="let o of orders">
           <div class="head">
@@ -37,7 +35,6 @@
           </div>
         </div>
       </div>
-
       <ng-template #empty>
         <div class="card empty">
           مفيش طلبات لسه.
@@ -45,4 +42,3 @@
         </div>
       </ng-template>
     </div>
-  

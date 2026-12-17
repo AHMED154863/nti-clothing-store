@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { Product, Subcategory } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-category-page',
@@ -13,9 +12,7 @@ export class CategoryPageComponent implements OnInit {
   category: { name: string; slug: string } | null = null;
   subcategories: Subcategory[] = [];
   products: Product[] = [];
-
   constructor(private route: ActivatedRoute, private api: ApiService) {}
-
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       const slug = params.get('slug');

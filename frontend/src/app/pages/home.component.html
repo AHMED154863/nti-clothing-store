@@ -14,7 +14,6 @@
         </div>
       </div>
     </section>
-
     <section class="container section">
       <div class="section-head">
         <h2>الأقسام</h2>
@@ -26,7 +25,6 @@
         </a>
       </div>
     </section>
-
     <section class="container section" *ngIf="newArrivals.length">
       <div class="section-head">
         <h2>وصل حديثاً</h2>
@@ -36,7 +34,6 @@
         <app-product-card *ngFor="let p of newArrivals" [product]="p"></app-product-card>
       </div>
     </section>
-
     <section class="container section" *ngIf="bestSellers.length">
       <div class="section-head">
         <h2>الأكثر مبيعاً</h2>
@@ -46,7 +43,6 @@
         <app-product-card *ngFor="let p of bestSellers" [product]="p"></app-product-card>
       </div>
     </section>
-
     <section class="container section" *ngIf="faqs.length">
       <div class="section-head">
         <h2>أسئلة متكررة</h2>
@@ -58,4 +54,3 @@
         </details>
       </div>
     </section>
-  
