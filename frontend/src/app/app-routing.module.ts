@@ -21,7 +21,6 @@ import { AdminCategoriesComponent } from './admin/categories.component';
 import { AdminOrdersComponent } from './admin/orders.component';
 import { AdminMessagesComponent } from './admin/messages.component';
 import { AdminContentComponent } from './admin/content.component';
-
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'category/:slug', component: CategoryPageComponent },
@@ -52,7 +51,6 @@ const routes: Routes = [
   },
   { path: '**', redirectTo: '' }
 ];
-
 @NgModule({
   imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'top' })],
   exports: [RouterModule]
