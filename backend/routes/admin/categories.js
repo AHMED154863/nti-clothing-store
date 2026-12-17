@@ -1,13 +1,10 @@
-// Categories and subcategories. Delete is soft: it only sets isDeleted.
 const express = require('express');
 const router = express.Router();
 const { Category, Subcategory, Product, slugify } = require('../../models');
-
 router.get('/categories', async (req, res) => {
   const categories = await Category.find({ isDeleted: false }).sort({ name: 1 });
   res.json({ categories });
 });
-
 router.post('/categories', async (req, res) => {
   try {
     const { name, isVisible } = req.body;
@@ -21,7 +18,6 @@ router.post('/categories', async (req, res) => {
     res.status(400).json({ message: 'مش قادر أضيف القسم', error: err.message });
   }
 });
-
 router.put('/categories/:slug', async (req, res) => {
   const category = await Category.findOne({ slug: req.params.slug, isDeleted: false });
   if (!category) return res.status(404).json({ message: 'القسم مش موجود' });
@@ -31,8 +27,6 @@ router.put('/categories/:slug', async (req, res) => {
   await category.save();
   res.json({ category });
 });
-
-// soft delete only
 router.delete('/categories/:slug', async (req, res) => {
   const category = await Category.findOne({ slug: req.params.slug, isDeleted: false });
   if (!category) return res.status(404).json({ message: 'القسم مش موجود' });
@@ -46,12 +40,10 @@ router.delete('/categories/:slug', async (req, res) => {
   );
   res.json({ message: 'القسم اتحذف' });
 });
-
 router.get('/subcategories', async (req, res) => {
   const subcategories = await Subcategory.find({ isDeleted: false }).populate('category', 'name slug').sort({ name: 1 });
   res.json({ subcategories });
 });
-
 router.post('/subcategories', async (req, res) => {
   try {
     const { name, categorySlug } = req.body;
@@ -67,7 +59,6 @@ router.post('/subcategories', async (req, res) => {
     res.status(400).json({ message: 'مش قادر أضيف القسم الفرعي', error: err.message });
   }
 });
-
 router.put('/subcategories/:slug', async (req, res) => {
   const subcategory = await Subcategory.findOne({ slug: req.params.slug, isDeleted: false });
   if (!subcategory) return res.status(404).json({ message: 'القسم الفرعي مش موجود' });
@@ -80,7 +71,6 @@ router.put('/subcategories/:slug', async (req, res) => {
   await subcategory.save();
   res.json({ subcategory });
 });
-
 router.delete('/subcategories/:slug', async (req, res) => {
   const subcategory = await Subcategory.findOne({ slug: req.params.slug, isDeleted: false });
   if (!subcategory) return res.status(404).json({ message: 'القسم الفرعي مش موجود' });
@@ -89,5 +79,4 @@ router.delete('/subcategories/:slug', async (req, res) => {
   await Product.updateMany({ subcategory: subcategory._id }, { isDeleted: true });
   res.json({ message: 'القسم الفرعي اتحذف' });
 });
-
 module.exports = router;
