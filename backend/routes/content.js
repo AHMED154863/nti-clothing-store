@@ -1,25 +1,26 @@
 const express = require('express');
 const router = express.Router();
 const { FAQ, PageContent, SocialLink, ContactMessage } = require('../models');
+const asyncHandler = require('../utils/asyncHandler');
 
 // GET /api/faqs
-router.get('/faqs', async (req, res) => {
+router.get('/faqs', asyncHandler(async (req, res) => {
   const faqs = await FAQ.find({ isDeleted: false }).sort({ createdAt: 1 });
   res.json({ faqs });
-});
+}));
 
 // GET /api/pages/:key
-router.get('/pages/:key', async (req, res) => {
+router.get('/pages/:key', asyncHandler(async (req, res) => {
   const page = await PageContent.findOne({ key: req.params.key });
   if (!page) return res.status(404).json({ message: 'الصفحة مش موجودة' });
   res.json({ page });
-});
+}));
 
 // GET /api/social-links
-router.get('/social-links', async (req, res) => {
+router.get('/social-links', asyncHandler(async (req, res) => {
   const socialLinks = await SocialLink.find().sort({ platform: 1 });
   res.json({ socialLinks });
-});
+}));
 
 // POST /api/contact
 router.post('/contact', async (req, res) => {

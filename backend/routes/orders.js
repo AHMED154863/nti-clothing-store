@@ -1,36 +1,20 @@
 const express = require('express');
 const router = express.Router();
 const { Order, Product, User } = require('../models');
-const { authRequired } = require('../middleware/auth');
+const { authRequired, optionalAuth, customerOnly } = require('../middleware/auth');
 
 // POST /api/orders
 // Requires a signed-in customer. A guest cart is merged into the account on login.
-router.post('/', async (req, res) => {
+router.post('/', optionalAuth, customerOnly, async (req, res) => {
   const { items, address, phone } = req.body;
   // An order needs a signed-in customer: a guest cart lives in the browser, so
-  // checkout has to happen after the cart is merged into an account. The refusal
-  // is here, on the API, and happens before any stock is touched.
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) {
+  // checkout has to happen after the cart is merged into an account. optionalAuth
+  // has already verified the token and loaded req.user; a guest or a stale token
+  // leaves req.user empty and is refused here, before any stock is touched.
+  if (!req.user) {
     return res.status(401).json({ message: 'سجل دخول الأول عشان تكمل الطلب' });
   }
-  let account = null;
-  try {
-    const jwt = require('jsonwebtoken');
-    const { JWT_SECRET } = require('../middleware/auth');
-    const payload = jwt.verify(token, JWT_SECRET);
-    account = await User.findOne({ _id: payload.id, isDeleted: false }).select('role');
-  } catch (e) {
-    account = null;
-  }
-  if (!account) {
-    return res.status(401).json({ message: 'الجلسة انتهت، سجل دخول تاني' });
-  }
-  if (account.role === 'admin') {
-    return res.status(403).json({ message: 'حساب الأدمن مش بيشتري من المتجر' });
-  }
-  const userId = account._id;
+  const userId = req.user._id;
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ message: 'السلة فاضية' });
   }

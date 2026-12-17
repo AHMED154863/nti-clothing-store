@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { Category, Subcategory, Product, PageContent } = require('../models');
+const { Category, Subcategory, Product, PageContent, SocialLink, FAQ } = require('../models');
+const asyncHandler = require('../utils/asyncHandler');
 
 const SEASON_KEY = 'current-season';
 // TODO: the specification does not say how the current season is decided, so for
@@ -12,7 +13,7 @@ async function getCurrentSeason() {
 }
 
 // GET /api/categories
-router.get('/categories', async (req, res) => {
+router.get('/categories', asyncHandler(async (req, res) => {
   const categories = await Category.find({ isDeleted: false, isVisible: true }).sort({ name: 1 });
   const counts = await Subcategory.aggregate([
     { $match: { isDeleted: false } },
@@ -28,10 +29,10 @@ router.get('/categories', async (req, res) => {
       subcategoriesCount: map[String(c._id)] || 0
     }))
   });
-});
+}));
 
 // GET /api/categories/:slug
-router.get('/categories/:slug', async (req, res) => {
+router.get('/categories/:slug', asyncHandler(async (req, res) => {
   const category = await Category.findOne({ slug: req.params.slug, isDeleted: false, isVisible: true });
   if (!category) return res.status(404).json({ message: 'القسم مش موجود' });
   const subcategories = await Subcategory.find({ category: category._id, isDeleted: false }).sort({ name: 1 });
@@ -39,10 +40,10 @@ router.get('/categories/:slug', async (req, res) => {
     category: { _id: category._id, name: category.name, slug: category.slug },
     subcategories: subcategories.map((s) => ({ _id: s._id, name: s.name, slug: s.slug }))
   });
-});
+}));
 
 // GET /api/subcategories/:slug
-router.get('/subcategories/:slug', async (req, res) => {
+router.get('/subcategories/:slug', asyncHandler(async (req, res) => {
   const subcategory = await Subcategory.findOne({ slug: req.params.slug, isDeleted: false }).populate('category');
   if (!subcategory) return res.status(404).json({ message: 'القسم الفرعي مش موجود' });
   res.json({
@@ -55,10 +56,10 @@ router.get('/subcategories/:slug', async (req, res) => {
         : null
     }
   });
-});
+}));
 
 // GET /api/products  (?search= &category=slug &subcategory=slug &season= &sort= &page= &limit=)
-router.get('/products', async (req, res) => {
+router.get('/products', asyncHandler(async (req, res) => {
   const { search, category, subcategory, season, sort, page = 1, limit = 9, newArrival, bestSeller, ids } = req.query;
   const filter = { isDeleted: false };
   // the guest cart lives in localStorage, so it asks for its products by id to
@@ -136,12 +137,12 @@ router.get('/products', async (req, res) => {
     page: currentPage,
     pages: Math.ceil(total / perPage) || 0
   });
-});
+}));
 
 // GET /api/products/suggest?q=  (typeahead for the search box)
 // Matches name and description exactly like the search does, and stays small so
 // the dropdown feels instant. Registered before /products/:slug on purpose.
-router.get('/products/suggest', async (req, res) => {
+router.get('/products/suggest', asyncHandler(async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) return res.json({ query: q, total: 0, products: [] });
   const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -162,10 +163,10 @@ router.get('/products/suggest', async (req, res) => {
       stock: p.stock
     }))
   });
-});
+}));
 
 // GET /api/products/:slug
-router.get('/products/:slug', async (req, res) => {
+router.get('/products/:slug', asyncHandler(async (req, res) => {
   const product = await Product.findOne({ slug: req.params.slug, isDeleted: false }).populate({
     path: 'subcategory',
     populate: { path: 'category' }
@@ -212,17 +213,17 @@ router.get('/products/:slug', async (req, res) => {
     },
     related
   });
-});
+}));
 
 // GET /api/home  (everything the home page needs, all from MongoDB)
-router.get('/home', async (req, res) => {
+router.get('/home', asyncHandler(async (req, res) => {
   const season = await getCurrentSeason();
   const [page, newArrivals, bestSellers, socialLinks, faqs] = await Promise.all([
     PageContent.findOne({ key: 'home' }),
     Product.find({ isDeleted: false, isNewArrival: true }).sort({ createdAt: -1 }).limit(4),
     Product.find({ isDeleted: false, isBestSeller: true }).sort({ createdAt: -1 }).limit(4),
-    require('../models').SocialLink.find().sort({ platform: 1 }),
-    require('../models').FAQ.find({ isDeleted: false }).limit(5)
+    SocialLink.find().sort({ platform: 1 }),
+    FAQ.find({ isDeleted: false }).limit(5)
   ]);
   res.json({
     page: page ? { title: page.title, content: page.content } : { title: '', content: '' },
@@ -232,6 +233,6 @@ router.get('/home', async (req, res) => {
     socialLinks,
     faqs
   });
-});
+}));
 
 module.exports = router;
