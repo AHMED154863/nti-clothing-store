@@ -6,59 +6,8 @@ import { CartService } from '../core/cart.service';
 @Component({
   standalone: false,
   selector: 'app-login-page',
-  template: `
-    <div class="container narrow">
-      <form class="card box" (ngSubmit)="submit()">
-        <h1>تسجيل الدخول</h1>
-        <p class="muted small">سجل دخول والسلة اللي في المتصفح هتنتقل لحسابك.</p>
-        <div class="alert alert-error" *ngIf="error">{{ error }}</div>
-        <div class="field">
-          <label>الإيميل</label>
-          <input class="input" name="email" [(ngModel)]="email" type="email" autocomplete="username" />
-        </div>
-        <div class="field">
-          <label>كلمة السر</label>
-          <input class="input" name="password" [(ngModel)]="password" type="password" autocomplete="current-password" />
-        </div>
-        <button class="btn wide" type="submit" [disabled]="loading">
-          {{ loading ? '...' : 'دخول' }}
-        </button>
-        <p class="muted small center">
-          معندكش حساب؟ <a routerLink="/register">اعمل حساب جديد</a>
-        </p>
-      </form>
-    </div>
-  `,
-  styles: [
-    `
-      .narrow {
-        max-width: 460px;
-      }
-      .box {
-        padding: 24px;
-        margin-top: 40px;
-      }
-      h1 {
-        font-size: 22px;
-        margin-bottom: 6px;
-      }
-      .wide {
-        width: 100%;
-        margin-top: 6px;
-      }
-      .center {
-        text-align: center;
-        margin-top: 12px;
-      }
-      .small {
-        font-size: 13px;
-      }
-      a {
-        color: var(--brand);
-        font-weight: 700;
-      }
-    `
-  ]
+  templateUrl: './login-page.component.html',
+  styleUrls: ['./login-page.component.scss']
 })
 export class LoginPageComponent implements OnInit {
   email = '';

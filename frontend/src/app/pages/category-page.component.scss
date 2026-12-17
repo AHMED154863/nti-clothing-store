@@ -1,0 +1,26 @@
+      .crumb {
+        margin-top: 20px;
+        font-size: 13px;
+      }
+      .subs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .chip {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .chip:hover {
+        border-color: var(--brand);
+        color: var(--brand);
+      }
+      .small {
+        font-size: 13px;
+      }
+    

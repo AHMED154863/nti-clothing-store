@@ -1,0 +1,61 @@
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="eyebrow">تشكيلة {{ seasonLabel }}</span>
+          <h1>{{ page?.title }}</h1>
+          <p class="lead">{{ page?.content }}</p>
+          <div class="hero-actions">
+            <a routerLink="/search" class="btn">اتفرج على المنتجات</a>
+            <a routerLink="/category/women" class="btn btn-outline">قسم نسائي</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="/uploads/dress.jpg" alt="تشكيلة ملابس" />
+        </div>
+      </div>
+    </section>
+
+    <section class="container section">
+      <div class="section-head">
+        <h2>الأقسام</h2>
+      </div>
+      <div class="grid grid-3">
+        <a class="cat-card" *ngFor="let c of categories" [routerLink]="['/category', c.slug]">
+          <span class="cat-name">{{ c.name }}</span>
+          <span class="muted small">{{ c.subcategoriesCount }} قسم فرعي</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="container section" *ngIf="newArrivals.length">
+      <div class="section-head">
+        <h2>وصل حديثاً</h2>
+        <a routerLink="/search" class="muted small">شوف الكل</a>
+      </div>
+      <div class="grid grid-4">
+        <app-product-card *ngFor="let p of newArrivals" [product]="p"></app-product-card>
+      </div>
+    </section>
+
+    <section class="container section" *ngIf="bestSellers.length">
+      <div class="section-head">
+        <h2>الأكثر مبيعاً</h2>
+        <a routerLink="/search" class="muted small">شوف الكل</a>
+      </div>
+      <div class="grid grid-4">
+        <app-product-card *ngFor="let p of bestSellers" [product]="p"></app-product-card>
+      </div>
+    </section>
+
+    <section class="container section" *ngIf="faqs.length">
+      <div class="section-head">
+        <h2>أسئلة متكررة</h2>
+      </div>
+      <div class="faq">
+        <details *ngFor="let f of faqs">
+          <summary>{{ f.question }}</summary>
+          <p class="muted">{{ f.answer }}</p>
+        </details>
+      </div>
+    </section>
+  
