@@ -1,0 +1,41 @@
+    <h1 class="page-title">رسائل العملاء</h1>
+
+    <div class="card table-card" *ngIf="messages.length; else empty">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>من</th>
+            <th>الرسالة</th>
+            <th>التاريخ</th>
+            <th>الحالة</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of messages" [class.unseen]="m.status === 'unseen'">
+            <td data-label="من">
+              <div class="name">{{ m.name }}</div>
+              <div class="muted tiny">{{ m.email }}</div>
+              <div class="muted tiny">{{ m.phone }}</div>
+            </td>
+            <td class="msg" data-label="الرسالة">{{ m.message }}</td>
+            <td class="tiny" data-label="التاريخ">{{ m.createdAt | date: 'd MMM, h:mm a' }}</td>
+            <td data-label="الحالة">
+              <span class="badge" [ngClass]="m.status === 'unseen' ? 'badge-warn' : 'badge-gray'">
+                {{ m.status === 'unseen' ? 'جديدة' : 'مقروءة' }}
+              </span>
+            </td>
+            <td data-label="">
+              <button class="btn btn-sm btn-outline" *ngIf="m.status === 'unseen'" (click)="markSeen(m)">
+                اتقرأت
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #empty>
+      <div class="card empty">مفيش رسائل.</div>
+    </ng-template>
+  

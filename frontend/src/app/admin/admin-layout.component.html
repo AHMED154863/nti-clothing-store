@@ -1,0 +1,18 @@
+    <div class="container admin">
+      <aside class="side card">
+        <h3>لوحة التحكم</h3>
+        <nav>
+          <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">الرئيسية</a>
+          <a routerLink="/admin/orders" routerLinkActive="active">الطلبات</a>
+          <a routerLink="/admin/products" routerLinkActive="active">المنتجات</a>
+          <a routerLink="/admin/categories" routerLinkActive="active">الأقسام</a>
+          <a routerLink="/admin/messages" routerLinkActive="active">الرسائل</a>
+          <a routerLink="/admin/content" routerLinkActive="active">محتوى الموقع</a>
+          <a routerLink="/">المتجر</a>
+        </nav>
+      </aside>
+      <section class="content">
+        <router-outlet></router-outlet>
+      </section>
+    </div>
+  

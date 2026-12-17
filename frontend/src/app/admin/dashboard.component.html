@@ -1,0 +1,55 @@
+    <h1 class="page-title">نظرة عامة</h1>
+
+    <div class="grid grid-2" *ngIf="stats">
+      <a routerLink="/admin/orders" class="card stat">
+        <span class="label">طلبات جديدة</span>
+        <span class="value">{{ stats.newOrders }}</span>
+        <span class="muted small">بانتظار التحضير</span>
+      </a>
+      <a routerLink="/admin/messages" class="card stat">
+        <span class="label">رسائل غير مقروءة</span>
+        <span class="value">{{ stats.unseenMessages }}</span>
+        <span class="muted small">من صفحة تواصل معنا</span>
+      </a>
+    </div>
+
+    <div class="grid grid-3 small-stats" *ngIf="stats">
+      <div class="card stat">
+        <span class="label">إجمالي الطلبات</span>
+        <span class="value">{{ stats.ordersCount }}</span>
+      </div>
+      <div class="card stat">
+        <span class="label">المنتجات</span>
+        <span class="value">{{ stats.productsCount }}</span>
+      </div>
+      <div class="card stat">
+        <span class="label">العملاء المسجلين</span>
+        <span class="value">{{ stats.usersCount }}</span>
+      </div>
+    </div>
+
+    <div class="card table-card" *ngIf="stats?.latestOrders?.length">
+      <div class="head">
+        <h3>آخر الطلبات</h3>
+        <a routerLink="/admin/orders" class="muted small">كل الطلبات</a>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>الطلب</th>
+            <th>العميل</th>
+            <th>الإجمالي</th>
+            <th>الحالة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let o of stats.latestOrders">
+            <td data-label="الطلب">#{{ o._id.slice(-6) }}</td>
+            <td data-label="العميل">{{ customerName(o) }}</td>
+            <td data-label="الإجمالي">{{ o.total }} ج.م</td>
+            <td data-label="الحالة">{{ label(o.status) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  

@@ -1,0 +1,92 @@
+    <h1 class="page-title">{{ isEdit ? 'تعديل منتج' : 'منتج جديد' }}</h1>
+
+    <form class="card form" (ngSubmit)="save()">
+      <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+      <div class="alert alert-ok" *ngIf="saved">اتحفظ.</div>
+
+      <div class="grid grid-2">
+        <div>
+          <div class="field">
+            <label>اسم المنتج</label>
+            <input class="input" name="name" [(ngModel)]="model.name" />
+          </div>
+          <div class="field">
+            <label>الرابط (slug)</label>
+            <input class="input" name="slug" [(ngModel)]="model.slug" placeholder="بيتولد من الاسم لو سيبته فاضي" />
+          </div>
+          <div class="field">
+            <label>الوصف</label>
+            <textarea class="textarea" name="description" [(ngModel)]="model.description"></textarea>
+          </div>
+          <div class="field">
+            <label>القسم الفرعي</label>
+            <select class="select" name="subcategorySlug" [(ngModel)]="model.subcategorySlug">
+              <option *ngFor="let s of subcategories" [value]="s.slug">
+                {{ catName(s) }} · {{ s.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="grid grid-2">
+            <div class="field">
+              <label>السعر</label>
+              <input class="input" type="number" name="price" [(ngModel)]="model.price" />
+            </div>
+            <div class="field">
+              <label>المخزون</label>
+              <input class="input" type="number" name="stock" [(ngModel)]="model.stock" />
+            </div>
+          </div>
+          <div class="price-state" *ngIf="isEdit">
+            <span class="tiny" [class.muted]="!hasPriceChange">{{ priceChangeLabel || 'مفيش تغيير سعر مسجل' }}</span>
+            <button
+              class="btn btn-sm btn-outline"
+              type="button"
+              *ngIf="hasPriceChange"
+              (click)="clearPriceChange()"
+            >
+              امسح علامة تغيير السعر
+            </button>
+          </div>
+          <div class="field">
+            <label>الموسم</label>
+            <select class="select" name="season" [(ngModel)]="model.season">
+              <option value="all">كل المواسم</option>
+              <option value="winter">شتاء</option>
+              <option value="summer">صيف</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>صور المنتج</label>
+            <p class="tiny muted">أول صورة هي الرئيسية، وهي اللي بتظهر في الكروت والقوائم.</p>
+            <div class="gallery-edit" *ngIf="model.images.length">
+              <div class="g-item" *ngFor="let img of model.images; let i = index">
+                <img [src]="img" alt="صورة المنتج" />
+                <span class="g-main" *ngIf="i === 0">الرئيسية</span>
+                <button class="btn btn-sm btn-danger" type="button" (click)="removeImage(i)">حذف</button>
+              </div>
+            </div>
+            <div class="alert alert-error" *ngIf="!model.images.length">لازم صورة واحدة على الأقل.</div>
+            <div class="upload">
+              <input type="file" (change)="uploadMany($event)" accept="image/*" multiple />
+              <span class="muted tiny" *ngIf="uploading">بيتم الرفع...</span>
+            </div>
+            <div class="add-url">
+              <input class="input" name="newImage" [(ngModel)]="newImageUrl" placeholder="أو الصق رابط صورة" />
+              <button class="btn btn-sm btn-outline" type="button" (click)="addImageUrl()">أضف</button>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" name="isAvailable" [(ngModel)]="model.isAvailable" /> متاح للبيع</label>
+          <label class="check"><input type="checkbox" name="isNewArrival" [(ngModel)]="model.isNewArrival" /> وصل حديثاً</label>
+          <label class="check"><input type="checkbox" name="isBestSeller" [(ngModel)]="model.isBestSeller" /> الأكثر مبيعاً</label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" [disabled]="saving">{{ saving ? '...' : 'حفظ' }}</button>
+        <a routerLink="/admin/products" class="btn btn-outline">رجوع</a>
+      </div>
+    </form>
+  

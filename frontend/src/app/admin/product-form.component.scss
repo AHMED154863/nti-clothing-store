@@ -1,0 +1,68 @@
+      .form {
+        padding: 20px;
+      }
+      .upload {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .gallery-edit {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .g-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: center;
+      }
+      .g-item img {
+        width: 84px;
+        height: 104px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+      }
+      .g-main {
+        position: absolute;
+        top: 4px;
+        inset-inline-start: 4px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 999px;
+      }
+      .add-url {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .price-state {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 4px 0 10px;
+        flex-wrap: wrap;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .tiny {
+        font-size: 12px;
+      }
+    

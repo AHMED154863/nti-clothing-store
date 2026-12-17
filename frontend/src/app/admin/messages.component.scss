@@ -1,0 +1,18 @@
+      .table-card {
+        overflow: hidden;
+      }
+      .name {
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .tiny {
+        font-size: 12px;
+      }
+      .msg {
+        font-size: 14px;
+        max-width: 420px;
+      }
+      tr.unseen {
+        background: #fffdf7;
+      }
+    

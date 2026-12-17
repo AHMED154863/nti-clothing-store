@@ -5,87 +5,8 @@ import { Category, Subcategory } from '../core/models';
 @Component({
   standalone: false,
   selector: 'app-admin-categories',
-  template: `
-    <h1 class="page-title">الأقسام</h1>
-
-    <div class="grid grid-2">
-      <div class="card box">
-        <h3>الأقسام الرئيسية</h3>
-        <div class="alert alert-error" *ngIf="error">{{ error }}</div>
-        <div class="row" *ngFor="let c of categories">
-          <div>
-            <div class="name">{{ c.name }}</div>
-            <div class="muted tiny">/{{ c.slug }}</div>
-          </div>
-          <div class="row-actions">
-            <button class="btn btn-sm btn-outline" (click)="toggle(c)">
-              {{ c.isVisible ? 'مخفي' : 'إظهار' }}
-            </button>
-            <button class="btn btn-sm btn-danger" (click)="removeCategory(c)">حذف</button>
-          </div>
-        </div>
-        <form class="add" (ngSubmit)="addCategory()">
-          <input class="input" name="newCategory" [(ngModel)]="newCategory" placeholder="اسم قسم جديد" />
-          <button class="btn btn-sm" type="submit">إضافة</button>
-        </form>
-      </div>
-
-      <div class="card box">
-        <h3>الأقسام الفرعية</h3>
-        <div class="row" *ngFor="let s of subcategories">
-          <div>
-            <div class="name">{{ s.name }}</div>
-            <div class="muted tiny">{{ catName(s) }} · /{{ s.slug }}</div>
-          </div>
-          <button class="btn btn-sm btn-danger" (click)="removeSub(s)">حذف</button>
-        </div>
-        <form class="add column" (ngSubmit)="addSub()">
-          <input class="input" name="newSub" [(ngModel)]="newSub" placeholder="اسم قسم فرعي" />
-          <select class="select" name="parentSlug" [(ngModel)]="parentSlug">
-            <option *ngFor="let c of categories" [value]="c.slug">{{ c.name }}</option>
-          </select>
-          <button class="btn btn-sm" type="submit">إضافة</button>
-        </form>
-      </div>
-    </div>
-  `,
-  styles: [
-    `
-      .box {
-        padding: 18px;
-      }
-      h3 {
-        font-size: 16px;
-        margin-bottom: 12px;
-      }
-      .row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        border-bottom: 1px solid var(--line);
-        padding: 10px 0;
-      }
-      .row-actions {
-        display: flex;
-        gap: 6px;
-      }
-      .name {
-        font-weight: 700;
-        font-size: 14px;
-      }
-      .tiny {
-        font-size: 12px;
-      }
-      .add {
-        display: flex;
-        gap: 8px;
-        margin-top: 14px;
-      }
-      .add.column {
-        flex-direction: column;
-      }
-    `
-  ]
+  templateUrl: './categories.component.html',
+  styleUrls: ['./categories.component.scss']
 })
 export class AdminCategoriesComponent implements OnInit {
   categories: Category[] = [];

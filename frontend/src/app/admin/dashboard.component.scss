@@ -1,0 +1,39 @@
+      .stat {
+        padding: 18px;
+        display: grid;
+        gap: 2px;
+      }
+      .stat .label {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .stat .value {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--brand);
+      }
+      .small-stats {
+        margin-top: 18px;
+      }
+      .small-stats .value {
+        font-size: 22px;
+        color: var(--ink);
+      }
+      .table-card {
+        margin-top: 20px;
+        overflow: hidden;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 16px 18px 0;
+      }
+      .head h3 {
+        font-size: 16px;
+      }
+      .small {
+        font-size: 13px;
+      }
+    
