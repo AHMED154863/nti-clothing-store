@@ -1,6 +1,3 @@
-// Seed script for the demo data. Run with: npm run seed
-// NOTE: this script resets the demo collections so it can be re-run cleanly.
-// The application itself never hard deletes: every delete route sets isDeleted.
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 const {
@@ -14,25 +11,16 @@ const {
   PageContent,
   SocialLink
 } = require('./models');
-
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/nti_store';
-
-// This script wipes the demo collections and recreates the demo accounts, so it
-// must never run against a real database by accident, and it must never bring
-// back a password that has been published anywhere.
 const IS_LOCAL = /(127\.0\.0\.1|localhost)/.test(MONGO_URI);
 if (!IS_LOCAL && process.env.SEED_ALLOW_REMOTE !== '1') {
   console.error('seed: refusing to touch a non-local database. Set SEED_ALLOW_REMOTE=1 to override.');
   process.exit(1);
 }
 const crypto = require('crypto');
-// no default password exists anywhere in this repo: each seed generates fresh ones
 const ADMIN_PW = process.env.SEED_ADMIN_PASSWORD || crypto.randomBytes(15).toString('base64url');
 const CUSTOMER_PW = process.env.SEED_CUSTOMER_PASSWORD || crypto.randomBytes(15).toString('base64url');
-
 async function run() {
-  // a script needs a couple of sockets, not the driver default of 100:
-  // this cluster is shared and the alert threshold is on total connections
   await mongoose.connect(MONGO_URI, { maxPoolSize: 5, serverSelectionTimeoutMS: 10000 });
   await Promise.all([
     Category.deleteMany({}),
@@ -45,14 +33,11 @@ async function run() {
     PageContent.deleteMany({}),
     SocialLink.deleteMany({})
   ]);
-
-  // ---------- categories ----------
   const [men, women, kids] = await Category.create([
     { name: 'رجالي', slug: 'men', isVisible: true },
     { name: 'نسائي', slug: 'women', isVisible: true },
     { name: 'أطفال', slug: 'kids', isVisible: true }
   ]);
-
   const [menShirts, menSweat] = await Subcategory.create([
     { name: 'قمصان', slug: 'men-shirts', category: men._id },
     { name: 'سويت شيرت', slug: 'men-sweatshirts', category: men._id }
@@ -67,8 +52,6 @@ async function run() {
   const [kidsBoys] = await Subcategory.create([
     { name: 'ملابس أولاد', slug: 'kids-boys', category: kids._id }
   ]);
-
-  // ---------- products ----------
   const products = await Product.create([
     {
       name: 'تيشيرت قطن أبيض',
@@ -253,8 +236,6 @@ async function run() {
       isBestSeller: false
     }
   ]);
-
-  // ---------- users ----------
   const adminPass = await bcrypt.hash(ADMIN_PW, 10);
   const customerPass = await bcrypt.hash(CUSTOMER_PW, 10);
   const admin = await User.create({
@@ -274,8 +255,6 @@ async function run() {
       { street: 'شارع عباس العقاد، مدينة نصر، القاهرة', apartment: 'عمارة 12 - الدور 3', isDefault: true }
     ]
   });
-
-  // ---------- orders ----------
   await Order.create([
     {
       userId: customer._id,
@@ -297,8 +276,6 @@ async function run() {
       status: 'Delivered'
     }
   ]);
-
-  // ---------- contact messages ----------
   await ContactMessage.create([
     {
       name: 'نور الدين',
@@ -315,10 +292,6 @@ async function run() {
       status: 'seen'
     }
   ]);
-
-  // ---------- the rest of the catalogue (same photo set, different framing) ----------
-  // TODO: the demo photos are a small set of real garment shots reused with
-  // different crops; replace them with the shop's own photos before going live.
   const extra = require('./data/extra-products.json');
   for (const item of extra) {
     const sub = await Subcategory.findOne({ slug: item.subcategorySlug, isDeleted: false });
@@ -338,16 +311,12 @@ async function run() {
       isBestSeller: !!item.isBestSeller
     });
   }
-
-  // ---------- FAQ ----------
   await FAQ.create([
     { question: 'الشحن بياخد قد إيه؟', answer: 'الشحن داخل القاهرة والجيزة من يومين لثلاثة أيام عمل.' },
     { question: 'ينفع أستبدل المقاس؟', answer: 'أيوه، الاستبدال متاح خلال 14 يوم من الاستلام بشرط المنتج يكون بحالته.' },
     { question: 'الدفع إزاي؟', answer: 'الدفع كاش عند الاستلام داخل القاهرة والجيزة.' },
     { question: 'بتشحنوا للمحافظات؟', answer: 'بنشحن لجميع المحافظات عن طريق شركة شحن، والتكلفة بتتحدد حسب المحافظة.' }
   ]);
-
-  // ---------- page content (no hardcoded text in the frontend) ----------
   await PageContent.create([
     {
       key: 'home',
@@ -379,42 +348,32 @@ async function run() {
         'الدفع كاش عند الاستلام داخل القاهرة والجيزة.\nالاستبدال متاح خلال 14 يوم من الاستلام.\nالشحن من يومين لثلاثة أيام عمل.'
     },
     {
-      // four lines, in this order: full up label, full down label, short up label,
-      // short down label. {from} and {to} are replaced with the two prices.
       key: 'price-change-labels',
       title: 'علامات تغيير السعر',
       content:
         'السعر زاد من {from} لـ {to} ج.م\nالسعر قل من {from} لـ {to} ج.م\nالسعر زاد\nالسعر قل'
     },
     {
-      // search box suggestions: first line is the "see all results" entry, the
-      // second is the empty state. {q} is replaced with what the customer typed.
       key: 'search-suggest',
       title: 'اقتراحات البحث',
       content: 'شوف كل النتائج عن «{q}»\nمفيش نتائج لـ «{q}»'
     },
     { key: 'current-season', title: 'الموسم الحالي', content: 'all' }
   ]);
-
-  // ---------- social links ----------
   await SocialLink.create([
     { platform: 'فيسبوك', url: 'https://facebook.com' },
     { platform: 'إنستجرام', url: 'https://instagram.com' },
     { platform: 'واتساب', url: 'https://wa.me/201000000000' }
   ]);
-
   console.log('Seed done');
   if (IS_LOCAL) {
-    // local development only: show the generated passwords once, they are not stored anywhere else
     console.log('demo admin:    admin@example.com / ' + ADMIN_PW);
     console.log('demo customer: customer@example.com / ' + CUSTOMER_PW);
   } else {
-    // never print a password for a remote database; reset it through the admin UI instead
     console.log('remote seed: demo passwords come from SEED_ADMIN_PASSWORD / SEED_CUSTOMER_PASSWORD and are not printed');
   }
   await mongoose.disconnect();
 }
-
 run().catch((err) => {
   console.error(err);
   process.exit(1);
