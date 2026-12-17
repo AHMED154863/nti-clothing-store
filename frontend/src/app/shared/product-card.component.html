@@ -1,0 +1,45 @@
+    <article class="product">
+      <a [routerLink]="['/product', product.slug]" class="thumb">
+        <img [src]="product.img" [alt]="product.name" loading="lazy" />
+        <span class="flag" *ngIf="product.isNewArrival">جديد</span>
+      </a>
+      <div class="body">
+        <a [routerLink]="['/product', product.slug]" class="name">{{ product.name }}</a>
+        <div class="sub muted" *ngIf="product.subcategory">
+          {{ product.subcategory.category?.name }} · {{ product.subcategory?.name }}
+        </div>
+        <div class="row">
+          <span class="price">{{ product.price }} ج.م</span>
+          <span class="flags">
+            <!-- price change flag: red when the price went up, green when it went
+                 down, and the wording itself comes from the database -->
+            <span
+              class="badge"
+              *ngIf="change"
+              [class.badge-red]="change.direction === 'up'"
+              [class.badge-green]="change.direction === 'down'"
+              [title]="changeFullLabel"
+            >
+              {{ change.direction === 'up' ? '▲' : '▼' }} {{ changeShortLabel }}
+            </span>
+            <!-- Stock display: above 3 shows nothing, 1 to 3 shows the remaining count,
+                 0 shows the red out-of-stock label -->
+            <span class="badge badge-warn" *ngIf="product.stock > 0 && product.stock <= 3">
+              فاضل {{ product.stock }} بس
+            </span>
+            <span class="badge badge-red" *ngIf="product.stock === 0">نفدت الكمية</span>
+          </span>
+        </div>
+        <button
+          *ngIf="!isAdmin"
+          class="btn btn-sm add"
+          type="button"
+          (click)="add()"
+          [disabled]="product.stock === 0"
+        >
+          {{ product.stock === 0 ? 'غير متاح' : 'أضف للسلة' }}
+        </button>
+        <span class="admin-note muted" *ngIf="isAdmin">حساب الأدمن مش بيشتري</span>
+      </div>
+    </article>
+  

@@ -1,0 +1,167 @@
+    <header class="topbar">
+      <div class="container bar">
+        <!-- the menu button only shows on phones and tablets -->
+        <button class="icon-btn menu-btn" type="button" (click)="openDrawer()" aria-label="القائمة">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <a routerLink="/" class="brand">
+          <span class="logo">متجر<span class="dot">.</span></span>
+          <span class="tag">ملابس</span>
+        </a>
+
+        <nav class="nav">
+          <a *ngFor="let c of categories" [routerLink]="['/category', c.slug]">{{ c.name }}</a>
+        </nav>
+
+        <form class="search" (ngSubmit)="search()">
+          <div class="search-wrap">
+            <input
+              class="input"
+              name="q"
+              [(ngModel)]="query"
+              (input)="onQueryChange()"
+              (keydown)="onKeydown($event)"
+              (focus)="onFocus()"
+              (blur)="onBlur()"
+              placeholder="دوّر على منتج..."
+              aria-label="بحث"
+              autocomplete="off"
+            />
+            <button class="search-btn" type="submit" aria-label="بحث">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-3.6-3.6" stroke-linecap="round" />
+              </svg>
+            </button>
+            <!-- suggestions while typing: products by name or description, then
+                 an entry for the full results page -->
+            <div class="suggest" *ngIf="open && (suggestions.length || emptyLabel)">
+              <a
+                class="suggest-item"
+                *ngFor="let s of suggestions; let i = index"
+                [routerLink]="['/product', s.slug]"
+                [class.active]="i === activeIndex"
+                (mousedown)="$event.preventDefault()"
+                (click)="close()"
+              >
+                <img [src]="s.img" [alt]="s.name" />
+                <span class="suggest-name">{{ s.name }}</span>
+                <span class="suggest-price">{{ s.price }} ج.م</span>
+              </a>
+              <div class="suggest-empty" *ngIf="!suggestions.length">{{ emptyLabel }}</div>
+              <a
+                class="suggest-all"
+                routerLink="/search"
+                [queryParams]="{ q: suggestQuery }"
+                (mousedown)="$event.preventDefault()"
+                (click)="close()"
+              >
+                {{ allLabel }}
+              </a>
+            </div>
+          </div>
+        </form>
+
+        <div class="icons">
+          <a *ngIf="isAdmin" routerLink="/admin" class="btn btn-sm btn-outline admin-link">لوحة التحكم</a>
+          <a *ngIf="user" routerLink="/profile" class="icon-btn" aria-label="حسابي">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="3.6" />
+              <path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2" stroke-linecap="round" />
+            </svg>
+          </a>
+          <a *ngIf="!user" routerLink="/login" class="icon-btn" aria-label="دخول">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="3.6" />
+              <path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2" stroke-linecap="round" />
+            </svg>
+          </a>
+          <a *ngIf="!isAdmin" routerLink="/cart" class="icon-btn cart" aria-label="السلة">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M6 8h12l-1 12H7L6 8z" stroke-linejoin="round" />
+              <path d="M9 8V6a3 3 0 016 0v2" stroke-linecap="round" />
+            </svg>
+            <span class="count" *ngIf="cartCount > 0">{{ cartCount }}</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- side menu -->
+    <div class="drawer-backdrop" *ngIf="drawerOpen" (click)="closeDrawer()"></div>
+    <aside class="drawer" [class.open]="drawerOpen" [attr.aria-hidden]="!drawerOpen">
+      <div class="drawer-top">
+        <a routerLink="/" class="brand" (click)="closeDrawer()">
+          <span class="logo">متجر<span class="dot">.</span></span>
+          <span class="tag">ملابس</span>
+        </a>
+        <button class="icon-btn" type="button" (click)="closeDrawer()" aria-label="اقفل القائمة">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <a class="drawer-user" *ngIf="user" routerLink="/profile" (click)="closeDrawer()">
+        <span class="avatar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="8" r="3.6" />
+            <path d="M4.5 20c1.2-3.4 4-5.2 7.5-5.2s6.3 1.8 7.5 5.2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="drawer-user-name">{{ user.name }}</span>
+      </a>
+
+      <nav class="drawer-nav">
+        <a *ngFor="let c of categories" [routerLink]="['/category', c.slug]" (click)="closeDrawer()">
+          <span class="row-icon">
+            <ng-container [ngSwitch]="iconKey(c)">
+              <svg *ngSwitchCase="'dress'" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 4h6l-1.5 4L19 20H5l5.5-12L9 4z" stroke-linejoin="round" />
+              </svg>
+              <svg *ngSwitchCase="'men'" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M8 4l4 2 4-2 3 4-3 2v10H8V10L5 8l3-4z" stroke-linejoin="round" />
+              </svg>
+              <svg *ngSwitchCase="'kids'" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="7" r="3" />
+                <path d="M6 20v-3a6 6 0 0112 0v3" stroke-linecap="round" />
+              </svg>
+              <svg *ngSwitchDefault viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 4h6l4 3-2 3-1-1v11H8V9L7 10 5 7l4-3z" stroke-linejoin="round" />
+              </svg>
+            </ng-container>
+          </span>
+          <span class="row-label">{{ c.name }}</span>
+          <span class="chevron">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </a>
+      </nav>
+
+      <div class="drawer-foot">
+        <button *ngIf="user" class="drawer-row" type="button" (click)="logout()">
+          <span class="row-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M14 5H6v14h8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12 12h9M18 9l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="row-label">تسجيل الخروج</span>
+        </button>
+        <a *ngIf="!user" class="drawer-row" routerLink="/login" (click)="closeDrawer()">
+          <span class="row-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M10 5h8v14h-8" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M12 12H3M6 9l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="row-label">تسجيل الدخول</span>
+        </a>
+      </div>
+    </aside>
+  

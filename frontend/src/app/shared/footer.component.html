@@ -1,0 +1,33 @@
+    <footer class="footer">
+      <div class="container inner">
+        <div>
+          <div class="brand">متجر<span class="dot">.</span></div>
+          <p class="muted small">
+            ملابس رجالي ونسائي وأطفال بقماش مريح وأسعار في المتناول.
+          </p>
+        </div>
+        <div>
+          <h4>روابط</h4>
+          <ul>
+            <li><a routerLink="/page/about">عن المتجر</a></li>
+            <li><a routerLink="/page/terms">الشروط والأحكام</a></li>
+            <li><a routerLink="/page/contact">تواصل معنا</a></li>
+            <li><a routerLink="/orders">طلباتي</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>تابعنا</h4>
+          <ul>
+            <li *ngFor="let s of socialLinks">
+              <a [href]="s.url" target="_blank" rel="noopener">{{ s.platform }}</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="container muted small">
+          كل الحقوق محفوظة © 2026 متجر NTI — مشروع تخرج دبلومة MEAN Stack
+        </div>
+      </div>
+    </footer>
+  
