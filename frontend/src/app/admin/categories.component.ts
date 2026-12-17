@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../core/api.service';
 import { Category, Subcategory } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-admin-categories',
@@ -15,13 +14,10 @@ export class AdminCategoriesComponent implements OnInit {
   newSub = '';
   parentSlug = '';
   error = '';
-
   constructor(private api: ApiService) {}
-
   ngOnInit(): void {
     this.load();
   }
-
   load(): void {
     this.api.get<{ categories: Category[] }>('/admin/categories').subscribe((res) => {
       this.categories = res.categories;
@@ -31,11 +27,9 @@ export class AdminCategoriesComponent implements OnInit {
       .get<{ subcategories: Subcategory[] }>('/admin/subcategories')
       .subscribe((res) => (this.subcategories = res.subcategories));
   }
-
   catName(s: Subcategory): string {
     return typeof s.category === 'object' && s.category ? s.category.name : '';
   }
-
   addCategory(): void {
     this.error = '';
     if (!this.newCategory.trim()) return;
@@ -47,18 +41,15 @@ export class AdminCategoriesComponent implements OnInit {
       error: (err) => (this.error = err?.error?.message || 'مش قادر أضيف')
     });
   }
-
   toggle(category: Category): void {
     this.api
       .put(`/admin/categories/${category.slug}`, { isVisible: !category.isVisible })
       .subscribe(() => this.load());
   }
-
   removeCategory(category: Category): void {
     if (!confirm(`تحذف قسم «${category.name}»؟ القسم الفرعي والمنتجات بتاعته هيتحذفوا حذف ناعم.`)) return;
     this.api.delete(`/admin/categories/${category.slug}`).subscribe(() => this.load());
   }
-
   addSub(): void {
     this.error = '';
     if (!this.newSub.trim()) return;
@@ -72,7 +63,6 @@ export class AdminCategoriesComponent implements OnInit {
         error: (err) => (this.error = err?.error?.message || 'مش قادر أضيف')
       });
   }
-
   removeSub(sub: Subcategory): void {
     if (!confirm(`تحذف «${sub.name}»؟ المنتجات بتاعته هتتحذف حذف ناعم.`)) return;
     this.api.delete(`/admin/subcategories/${sub.slug}`).subscribe(() => this.load());

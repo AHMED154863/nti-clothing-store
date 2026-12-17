@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { Product, Subcategory } from '../core/models';
 import { PriceLabels, PriceLabelsService, priceChangeOf } from '../core/price-labels.service';
-
 @Component({
   standalone: false,
   selector: 'app-admin-product-form',
@@ -35,18 +34,15 @@ export class AdminProductFormComponent implements OnInit {
   currentProduct: any = null;
   labels: PriceLabels = { up: '', down: '', upShort: '', downShort: '' };
   private currentSlug = '';
-
   constructor(
     private api: ApiService,
     private route: ActivatedRoute,
     private router: Router,
     private priceLabels: PriceLabelsService
   ) {}
-
   get hasPriceChange(): boolean {
     return !!priceChangeOf(this.currentProduct || { price: 0 });
   }
-
   get priceChangeLabel(): string {
     const change = priceChangeOf(this.currentProduct || { price: 0 });
     if (!change) return '';
@@ -56,7 +52,6 @@ export class AdminProductFormComponent implements OnInit {
       change.to
     );
   }
-
   clearPriceChange(): void {
     this.api.put(`/admin/products/${this.currentSlug}`, { clearPriceChange: true }).subscribe({
       next: () => {
@@ -69,7 +64,6 @@ export class AdminProductFormComponent implements OnInit {
       error: () => (this.error = 'مش قادر أمسح العلامة')
     });
   }
-
   ngOnInit(): void {
     this.priceLabels.load();
     this.priceLabels.labels$.subscribe((labels) => (this.labels = labels));
@@ -103,12 +97,9 @@ export class AdminProductFormComponent implements OnInit {
       }
     });
   }
-
   catName(s: Subcategory): string {
     return typeof s.category === 'object' && s.category ? s.category.name : '';
   }
-
-  // uploads every chosen file one after another and appends it to the gallery
   uploadMany(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = input.files ? Array.from(input.files) : [];
@@ -137,9 +128,6 @@ export class AdminProductFormComponent implements OnInit {
     };
     next(0);
   }
-
-  // Photos straight from a phone are several megabytes, and the image is stored
-  // inside the product document, so it is resized in the browser first.
   private shrink(file: File): Promise<File> {
     return new Promise((resolve) => {
       if (!/^image\//.test(file.type) || file.size < 300 * 1024) return resolve(file);
@@ -171,7 +159,6 @@ export class AdminProductFormComponent implements OnInit {
       img.src = url;
     });
   }
-
   removeImage(index: number): void {
     if (this.model.images.length <= 1) {
       this.error = 'المنتج لازم يكون فيه صورة واحدة على الأقل';
@@ -179,14 +166,12 @@ export class AdminProductFormComponent implements OnInit {
     }
     this.model.images.splice(index, 1);
   }
-
   addImageUrl(): void {
     const url = this.newImageUrl.trim();
     if (!url) return;
     this.model.images.push(url);
     this.newImageUrl = '';
   }
-
   save(): void {
     this.error = '';
     if (!this.model.images.length) {

@@ -1,9 +1,7 @@
     <h1 class="page-title">{{ isEdit ? 'تعديل منتج' : 'منتج جديد' }}</h1>
-
     <form class="card form" (ngSubmit)="save()">
       <div class="alert alert-error" *ngIf="error">{{ error }}</div>
       <div class="alert alert-ok" *ngIf="saved">اتحفظ.</div>
-
       <div class="grid grid-2">
         <div>
           <div class="field">
@@ -27,7 +25,6 @@
             </select>
           </div>
         </div>
-
         <div>
           <div class="grid grid-2">
             <div class="field">
@@ -83,10 +80,8 @@
           <label class="check"><input type="checkbox" name="isBestSeller" [(ngModel)]="model.isBestSeller" /> الأكثر مبيعاً</label>
         </div>
       </div>
-
       <div class="actions">
         <button class="btn" type="submit" [disabled]="saving">{{ saving ? '...' : 'حفظ' }}</button>
         <a routerLink="/admin/products" class="btn btn-outline">رجوع</a>
       </div>
     </form>
-  

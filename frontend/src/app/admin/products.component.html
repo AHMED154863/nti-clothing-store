@@ -2,12 +2,10 @@
       <h1 class="page-title">المنتجات</h1>
       <a routerLink="/admin/products/new" class="btn">منتج جديد</a>
     </div>
-
     <div class="card toolbar">
       <input class="input" [(ngModel)]="search" (keyup.enter)="load()" placeholder="ابحث باسم المنتج" />
       <button class="btn btn-outline" (click)="load()">بحث</button>
     </div>
-
     <div class="card table-card">
       <table class="table">
         <thead>
@@ -36,8 +34,6 @@
                 <span class="price">{{ p.price }} ج.م</span>
                 <span class="was" *ngIf="changeOf(p)">{{ changeOf(p)?.from }} ج.م</span>
               </div>
-              <!-- the same price-change flag the customer sees: red when the price
-                   went up, green when it went down, wording from the database -->
               <span
                 class="badge change"
                 *ngIf="changeOf(p) as change"
@@ -66,4 +62,3 @@
       </table>
       <div class="empty" *ngIf="!products.length">مفيش منتجات.</div>
     </div>
-  

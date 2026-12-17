@@ -1,5 +1,4 @@
     <h1 class="page-title">رسائل العملاء</h1>
-
     <div class="card table-card" *ngIf="messages.length; else empty">
       <table class="table">
         <thead>
@@ -34,8 +33,6 @@
         </tbody>
       </table>
     </div>
-
     <ng-template #empty>
       <div class="card empty">مفيش رسائل.</div>
     </ng-template>
-  
