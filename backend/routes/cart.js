@@ -3,11 +3,7 @@ const router = express.Router();
 const { User, Product } = require('../models');
 const { authRequired, customerOnly } = require('../middleware/auth');
 const asyncHandler = require('../utils/asyncHandler');
-
 router.use(authRequired, customerOnly);
-
-// Builds the cart response: saved price vs current price, so the client can
-// flag a price change (red = more expensive, green = cheaper).
 async function buildCart(user) {
   const ids = user.cart.map((i) => i.productId);
   const products = await Product.find({ _id: { $in: ids }, isDeleted: false });
@@ -37,14 +33,9 @@ async function buildCart(user) {
   const total = items.reduce((sum, i) => sum + i.lineTotal, 0);
   return { items, total };
 }
-
-// GET /api/cart
 router.get('/', asyncHandler(async (req, res) => {
   res.json(await buildCart(req.user));
 }, 'مش قادر أجيب السلة'));
-
-// POST /api/cart/sync  { items: [{ productId, price, quantity }] }
-// Merges the guest cart (localStorage) into the logged-in cart.
 router.post('/sync', asyncHandler(async (req, res) => {
   const user = req.user;
   const incoming = Array.isArray(req.body.items) ? req.body.items : [];
@@ -53,7 +44,6 @@ router.post('/sync', asyncHandler(async (req, res) => {
     const product = await Product.findOne({ _id: raw.productId, isDeleted: false });
     if (!product) continue;
     const quantity = Math.max(Number(raw.quantity) || 1, 1);
-    // the guest price is the price at the time the item was added
     const price = Number(raw.price) >= 0 ? Number(raw.price) : product.price;
     const existing = user.cart.find((i) => String(i.productId) === String(raw.productId));
     if (existing) {
@@ -65,8 +55,6 @@ router.post('/sync', asyncHandler(async (req, res) => {
   await user.save();
   res.json(await buildCart(user));
 }, 'مش قادر أدمج السلة'));
-
-// POST /api/cart/update  { productId, quantity }
 router.post('/update', asyncHandler(async (req, res) => {
   const user = req.user;
   const { productId, quantity } = req.body;
@@ -78,8 +66,6 @@ router.post('/update', asyncHandler(async (req, res) => {
   await user.save();
   res.json(await buildCart(user));
 }, 'مش قادر أعدّل السلة'));
-
-// POST /api/cart/add  { productId, quantity }  (adds at the current price)
 router.post('/add', asyncHandler(async (req, res) => {
   const { productId, quantity } = req.body;
   const product = await Product.findOne({ _id: productId, isDeleted: false });
@@ -92,12 +78,9 @@ router.post('/add', asyncHandler(async (req, res) => {
   await user.save();
   res.json(await buildCart(user));
 }, 'مش قادر أضيف للسلة'));
-
-// POST /api/cart/clear
 router.post('/clear', asyncHandler(async (req, res) => {
   req.user.cart = [];
   await req.user.save();
   res.json({ items: [], total: 0 });
 }, 'مش قادر أفضّي السلة'));
-
 module.exports = router;

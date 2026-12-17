@@ -4,7 +4,6 @@ const router = express.Router();
 const { User } = require('../models');
 const { signToken, authRequired } = require('../middleware/auth');
 const asyncHandler = require('../utils/asyncHandler');
-
 const publicUser = (u) => ({
   _id: u._id,
   name: u.name,
@@ -13,8 +12,6 @@ const publicUser = (u) => ({
   role: u.role,
   addresses: u.addresses
 });
-
-// POST /api/auth/register
 router.post('/register', asyncHandler(async (req, res) => {
     const { name, email, phone, password } = req.body;
     if (!name || !email || !phone || !password) {
@@ -35,8 +32,6 @@ router.post('/register', asyncHandler(async (req, res) => {
     });
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
 }, 'حصل خطأ في التسجيل'));
-
-// POST /api/auth/login
 router.post('/login', asyncHandler(async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email: String(email || '').toLowerCase(), isDeleted: false });
@@ -45,23 +40,17 @@ router.post('/login', asyncHandler(async (req, res) => {
     if (!ok) return res.status(401).json({ message: 'الإيميل أو كلمة السر غلط' });
     res.json({ token: signToken(user), user: publicUser(user) });
 }, 'حصل خطأ في الدخول'));
-
-// GET /api/auth/me
 router.get('/me', authRequired, (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
-
-// PUT /api/auth/profile  (name, phone)
 router.put('/profile', authRequired, asyncHandler(async (req, res) => {
     const { name, phone } = req.body;
     const user = await User.findById(req.user._id);
     if (name) user.name = name;
-    if (phone !== undefined) user.phone = String(phone); // phone is always a String
+    if (phone !== undefined) user.phone = String(phone);
     await user.save();
     res.json({ user: publicUser(user) });
 }, 'مش قادر أحدّث البيانات'));
-
-// PUT /api/auth/password
 router.put('/password', authRequired, asyncHandler(async (req, res) => {
     const { currentPassword, newPassword } = req.body;
     const user = await User.findById(req.user._id);
@@ -71,8 +60,6 @@ router.put('/password', authRequired, asyncHandler(async (req, res) => {
     await user.save();
     res.json({ message: 'كلمة السر اتغيرت' });
 }, 'مش قادر أغيّر كلمة السر'));
-
-// POST /api/auth/addresses
 router.post('/addresses', authRequired, asyncHandler(async (req, res) => {
     const { street, apartment, isDefault } = req.body;
     if (!street) return res.status(400).json({ message: 'الشارع مطلوب' });
@@ -86,8 +73,6 @@ router.post('/addresses', authRequired, asyncHandler(async (req, res) => {
     await user.save();
     res.status(201).json({ addresses: user.addresses });
 }, 'مش قادر أضيف العنوان'));
-
-// PUT /api/auth/addresses/:addressId
 router.put('/addresses/:addressId', authRequired, asyncHandler(async (req, res) => {
     const user = await User.findById(req.user._id);
     const address = user.addresses.id(req.params.addressId);
@@ -102,5 +87,4 @@ router.put('/addresses/:addressId', authRequired, asyncHandler(async (req, res) 
     await user.save();
     res.json({ addresses: user.addresses });
 }, 'مش قادر أعدّل العنوان'));
-
 module.exports = router;

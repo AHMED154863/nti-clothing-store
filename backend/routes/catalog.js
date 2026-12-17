@@ -2,17 +2,11 @@ const express = require('express');
 const router = express.Router();
 const { Category, Subcategory, Product, PageContent, SocialLink, FAQ } = require('../models');
 const asyncHandler = require('../utils/asyncHandler');
-
 const SEASON_KEY = 'current-season';
-// TODO: the specification does not say how the current season is decided, so for
-// now an admin switch stores it in PageContent (key: current-season) and the
-// storefront uses it only as an optional filter.
 async function getCurrentSeason() {
   const doc = await PageContent.findOne({ key: SEASON_KEY });
   return doc && ['winter', 'summer', 'all'].includes(doc.content) ? doc.content : 'all';
 }
-
-// GET /api/categories
 router.get('/categories', asyncHandler(async (req, res) => {
   const categories = await Category.find({ isDeleted: false, isVisible: true }).sort({ name: 1 });
   const counts = await Subcategory.aggregate([
@@ -30,8 +24,6 @@ router.get('/categories', asyncHandler(async (req, res) => {
     }))
   });
 }));
-
-// GET /api/categories/:slug
 router.get('/categories/:slug', asyncHandler(async (req, res) => {
   const category = await Category.findOne({ slug: req.params.slug, isDeleted: false, isVisible: true });
   if (!category) return res.status(404).json({ message: 'القسم مش موجود' });
@@ -41,8 +33,6 @@ router.get('/categories/:slug', asyncHandler(async (req, res) => {
     subcategories: subcategories.map((s) => ({ _id: s._id, name: s.name, slug: s.slug }))
   });
 }));
-
-// GET /api/subcategories/:slug
 router.get('/subcategories/:slug', asyncHandler(async (req, res) => {
   const subcategory = await Subcategory.findOne({ slug: req.params.slug, isDeleted: false }).populate('category');
   if (!subcategory) return res.status(404).json({ message: 'القسم الفرعي مش موجود' });
@@ -57,22 +47,15 @@ router.get('/subcategories/:slug', asyncHandler(async (req, res) => {
     }
   });
 }));
-
-// GET /api/products  (?search= &category=slug &subcategory=slug &season= &sort= &page= &limit=)
 router.get('/products', asyncHandler(async (req, res) => {
   const { search, category, subcategory, season, sort, page = 1, limit = 9, newArrival, bestSeller, ids } = req.query;
   const filter = { isDeleted: false };
-  // the guest cart lives in localStorage, so it asks for its products by id to
-  // show the current price next to the saved one
   if (ids) {
     const list = String(ids)
       .split(',')
       .filter((id) => id && /^[a-f0-9]{24}$/i.test(id));
     filter._id = { $in: list };
   }
-  // TODO: the specification only requires search on name and description; extra
-  // filters (category, subcategory, season) were added because the storefront
-  // needs browsable listings. Tell me if the instructor wants search only.
   if (search && String(search).trim()) {
     const rx = new RegExp(String(search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filter.$or = [{ name: rx }, { description: rx }];
@@ -90,7 +73,6 @@ router.get('/products', asyncHandler(async (req, res) => {
   if (season && ['winter', 'summer', 'all'].includes(season)) filter.season = season;
   if (newArrival === 'true') filter.isNewArrival = true;
   if (bestSeller === 'true') filter.isBestSeller = true;
-
   const sortMap = {
     newest: { createdAt: -1 },
     'price-asc': { price: 1 },
@@ -105,7 +87,6 @@ router.get('/products', asyncHandler(async (req, res) => {
     .sort(sortMap[sort] || { createdAt: -1 })
     .skip((currentPage - 1) * perPage)
     .limit(perPage);
-
   res.json({
     products: products.map((p) => ({
       _id: p._id,
@@ -114,8 +95,6 @@ router.get('/products', asyncHandler(async (req, res) => {
       description: p.description,
       img: p.img,
       price: p.price,
-      // the price before the last change, so the card and the product page can
-      // flag that the price went up or down
       previousPrice: p.previousPrice === undefined ? null : p.previousPrice,
       priceChangedAt: p.priceChangedAt || null,
       stock: p.stock,
@@ -138,10 +117,6 @@ router.get('/products', asyncHandler(async (req, res) => {
     pages: Math.ceil(total / perPage) || 0
   });
 }));
-
-// GET /api/products/suggest?q=  (typeahead for the search box)
-// Matches name and description exactly like the search does, and stays small so
-// the dropdown feels instant. Registered before /products/:slug on purpose.
 router.get('/products/suggest', asyncHandler(async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (q.length < 2) return res.json({ query: q, total: 0, products: [] });
@@ -164,8 +139,6 @@ router.get('/products/suggest', asyncHandler(async (req, res) => {
     }))
   });
 }));
-
-// GET /api/products/:slug
 router.get('/products/:slug', asyncHandler(async (req, res) => {
   const product = await Product.findOne({ slug: req.params.slug, isDeleted: false }).populate({
     path: 'subcategory',
@@ -186,7 +159,6 @@ router.get('/products/:slug', asyncHandler(async (req, res) => {
       slug: product.slug,
       description: product.description,
       img: product.img,
-      // the gallery; a product with a single image still returns one entry
       images:
         product.images && product.images.length
           ? product.images
@@ -214,8 +186,6 @@ router.get('/products/:slug', asyncHandler(async (req, res) => {
     related
   });
 }));
-
-// GET /api/home  (everything the home page needs, all from MongoDB)
 router.get('/home', asyncHandler(async (req, res) => {
   const season = await getCurrentSeason();
   const [page, newArrivals, bestSellers, socialLinks, faqs] = await Promise.all([
@@ -234,5 +204,4 @@ router.get('/home', asyncHandler(async (req, res) => {
     faqs
   });
 }));
-
 module.exports = router;
