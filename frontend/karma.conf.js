@@ -1,5 +1,3 @@
-// Karma for the component tests. Chrome runs headless without a sandbox, which is
-// what CI containers need.
 module.exports = function (config) {
   config.set({
     basePath: '',
