@@ -11,8 +11,6 @@
         <div class="row">
           <span class="price">{{ product.price }} ج.م</span>
           <span class="flags">
-            <!-- price change flag: red when the price went up, green when it went
-                 down, and the wording itself comes from the database -->
             <span
               class="badge"
               *ngIf="change"
@@ -22,8 +20,6 @@
             >
               {{ change.direction === 'up' ? '▲' : '▼' }} {{ changeShortLabel }}
             </span>
-            <!-- Stock display: above 3 shows nothing, 1 to 3 shows the remaining count,
-                 0 shows the red out-of-stock label -->
             <span class="badge badge-warn" *ngIf="product.stock > 0 && product.stock <= 3">
               فاضل {{ product.stock }} بس
             </span>
@@ -42,4 +38,3 @@
         <span class="admin-note muted" *ngIf="isAdmin">حساب الأدمن مش بيشتري</span>
       </div>
     </article>
-  

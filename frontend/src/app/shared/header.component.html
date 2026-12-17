@@ -1,21 +1,17 @@
     <header class="topbar">
       <div class="container bar">
-        <!-- the menu button only shows on phones and tablets -->
         <button class="icon-btn menu-btn" type="button" (click)="openDrawer()" aria-label="القائمة">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
           </svg>
         </button>
-
         <a routerLink="/" class="brand">
           <span class="logo">متجر<span class="dot">.</span></span>
           <span class="tag">ملابس</span>
         </a>
-
         <nav class="nav">
           <a *ngFor="let c of categories" [routerLink]="['/category', c.slug]">{{ c.name }}</a>
         </nav>
-
         <form class="search" (ngSubmit)="search()">
           <div class="search-wrap">
             <input
@@ -36,8 +32,6 @@
                 <path d="M20 20l-3.6-3.6" stroke-linecap="round" />
               </svg>
             </button>
-            <!-- suggestions while typing: products by name or description, then
-                 an entry for the full results page -->
             <div class="suggest" *ngIf="open && (suggestions.length || emptyLabel)">
               <a
                 class="suggest-item"
@@ -64,7 +58,6 @@
             </div>
           </div>
         </form>
-
         <div class="icons">
           <a *ngIf="isAdmin" routerLink="/admin" class="btn btn-sm btn-outline admin-link">لوحة التحكم</a>
           <a *ngIf="user" routerLink="/profile" class="icon-btn" aria-label="حسابي">
@@ -89,8 +82,6 @@
         </div>
       </div>
     </header>
-
-    <!-- side menu -->
     <div class="drawer-backdrop" *ngIf="drawerOpen" (click)="closeDrawer()"></div>
     <aside class="drawer" [class.open]="drawerOpen" [attr.aria-hidden]="!drawerOpen">
       <div class="drawer-top">
@@ -104,7 +95,6 @@
           </svg>
         </button>
       </div>
-
       <a class="drawer-user" *ngIf="user" routerLink="/profile" (click)="closeDrawer()">
         <span class="avatar">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -114,7 +104,6 @@
         </span>
         <span class="drawer-user-name">{{ user.name }}</span>
       </a>
-
       <nav class="drawer-nav">
         <a *ngFor="let c of categories" [routerLink]="['/category', c.slug]" (click)="closeDrawer()">
           <span class="row-icon">
@@ -142,7 +131,6 @@
           </span>
         </a>
       </nav>
-
       <div class="drawer-foot">
         <button *ngIf="user" class="drawer-row" type="button" (click)="logout()">
           <span class="row-icon">
@@ -164,4 +152,3 @@
         </a>
       </div>
     </aside>
-  
