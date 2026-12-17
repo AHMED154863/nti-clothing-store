@@ -49,4 +49,11 @@ app.get('*', (req, res, next) => {
   });
 });
 
+// Last stop for anything a route rethrows: one JSON shape instead of a stack trace.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({ message: 'حصل خطأ غير متوقع', error: err.message });
+});
+
 module.exports = app;
