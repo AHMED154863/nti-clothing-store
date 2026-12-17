@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { Category, Product } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-search-page',
@@ -16,9 +15,7 @@ export class SearchPageComponent implements OnInit {
   categorySlug = '';
   sort = 'newest';
   total = 0;
-
   constructor(private api: ApiService, private route: ActivatedRoute, private router: Router) {}
-
   ngOnInit(): void {
     this.api.get<{ categories: Category[] }>('/categories').subscribe((res) => {
       this.categories = res.categories;
@@ -29,7 +26,6 @@ export class SearchPageComponent implements OnInit {
       this.load();
     });
   }
-
   load(): void {
     this.api
       .get<{ products: Product[]; total: number }>('/products', {
@@ -43,11 +39,9 @@ export class SearchPageComponent implements OnInit {
         this.total = res.total;
       });
   }
-
   search(): void {
     this.router.navigate(['/search'], { queryParams: { q: this.query, category: this.categorySlug || null } });
   }
-
   setCategory(slug: string): void {
     this.categorySlug = slug;
     this.search();

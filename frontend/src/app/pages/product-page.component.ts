@@ -5,7 +5,6 @@ import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
 import { Product } from '../core/models';
 import { PriceLabels, PriceLabelsService, priceChangeOf } from '../core/price-labels.service';
-
 @Component({
   standalone: false,
   selector: 'app-product-page',
@@ -20,7 +19,6 @@ export class ProductPageComponent implements OnInit {
   added = false;
   notes: string[] = [];
   labels: PriceLabels = { up: '', down: '', upShort: '', downShort: '' };
-
   constructor(
     private route: ActivatedRoute,
     private api: ApiService,
@@ -29,11 +27,9 @@ export class ProductPageComponent implements OnInit {
     private priceLabels: PriceLabelsService,
     private router: Router
   ) {}
-
   get isAdmin(): boolean {
     return this.auth.isAdmin;
   }
-
   get gallery(): string[] {
     const product = this.product as any;
     if (!product) return [];
@@ -41,15 +37,12 @@ export class ProductPageComponent implements OnInit {
     if (images.length) return images;
     return product.img ? [product.img] : [];
   }
-
   pickImage(img: string): void {
     this.activeImage = img;
   }
-
   get change(): { direction: 'up' | 'down'; from: number; to: number } | null {
     return this.product ? priceChangeOf(this.product) : null;
   }
-
   get changeLabel(): string {
     const change = this.change;
     if (!change) return '';
@@ -59,11 +52,9 @@ export class ProductPageComponent implements OnInit {
       change.to
     );
   }
-
   ngOnInit(): void {
     this.priceLabels.load();
     this.priceLabels.labels$.subscribe((labels) => (this.labels = labels));
-    // the delivery and exchange notes are content, so they come from PageContent
     this.api.get<{ page: { content: string } }>('/pages/product-notes').subscribe({
       next: (res) => (this.notes = res.page.content.split('\n').filter((line) => line.trim())),
       error: () => (this.notes = [])
@@ -76,22 +67,18 @@ export class ProductPageComponent implements OnInit {
         next: (res) => {
           this.product = res.product;
           this.related = res.related;
-          // the gallery starts on the first image, which is the card image
           this.activeImage = this.gallery[0] || '';
         },
         error: () => this.router.navigate(['/'])
       });
     });
   }
-
   inc(): void {
     if (this.product && this.quantity < Math.max(this.product.stock, 1)) this.quantity++;
   }
-
   dec(): void {
     if (this.quantity > 1) this.quantity--;
   }
-
   add(): void {
     if (!this.product || this.isAdmin) return;
     this.cart.add(this.product, this.quantity);

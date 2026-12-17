@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { CartService } from '../core/cart.service';
-
 @Component({
   standalone: false,
   selector: 'app-register-page',
@@ -16,9 +15,7 @@ export class RegisterPageComponent {
   password = '';
   error = '';
   loading = false;
-
   constructor(private auth: AuthService, private cart: CartService, private router: Router) {}
-
   submit(): void {
     this.error = '';
     this.loading = true;

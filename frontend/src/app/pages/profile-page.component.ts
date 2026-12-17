@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { Address, User } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-profile-page',
@@ -16,9 +15,7 @@ export class ProfilePageComponent implements OnInit {
   newStreet = '';
   newApartment = '';
   saved = false;
-
   constructor(private auth: AuthService, private api: ApiService) {}
-
   ngOnInit(): void {
     this.api.get<{ user: User }>('/auth/me').subscribe((res) => {
       this.auth.setUser(res.user);
@@ -27,7 +24,6 @@ export class ProfilePageComponent implements OnInit {
       this.phone = res.user.phone;
     });
   }
-
   saveProfile(): void {
     this.api.put<{ user: User }>('/auth/profile', { name: this.name, phone: this.phone }).subscribe((res) => {
       this.auth.setUser(res.user);
@@ -36,7 +32,6 @@ export class ProfilePageComponent implements OnInit {
       setTimeout(() => (this.saved = false), 2500);
     });
   }
-
   addAddress(): void {
     if (!this.newStreet.trim()) return;
     this.api
@@ -53,7 +48,6 @@ export class ProfilePageComponent implements OnInit {
         this.newApartment = '';
       });
   }
-
   setDefault(address: Address): void {
     this.api.put<{ addresses: Address[] }>(`/auth/addresses/${address._id}`, { isDefault: true }).subscribe((res) => {
       if (this.user) {

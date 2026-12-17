@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { Product, Subcategory } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-subcategory-page',
@@ -18,9 +17,7 @@ export class SubcategoryPageComponent implements OnInit {
   pages = 0;
   total = 0;
   private slug = '';
-
   constructor(private route: ActivatedRoute, private api: ApiService) {}
-
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       this.slug = params.get('slug') || '';
@@ -32,7 +29,6 @@ export class SubcategoryPageComponent implements OnInit {
       this.load();
     });
   }
-
   load(): void {
     this.api
       .get<{ products: Product[]; total: number; pages: number; page: number }>('/products', {
@@ -48,7 +44,6 @@ export class SubcategoryPageComponent implements OnInit {
         this.page = res.page;
       });
   }
-
   go(page: number): void {
     this.page = page;
     this.load();

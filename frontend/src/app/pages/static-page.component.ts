@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { PageContent } from '../core/models';
-
 @Component({
   standalone: false,
   selector: 'app-static-page',
@@ -18,9 +17,7 @@ export class StaticPageComponent implements OnInit {
   message = '';
   sent = '';
   error = '';
-
   constructor(private route: ActivatedRoute, private api: ApiService) {}
-
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
       this.key = params.get('key') || '';
@@ -30,7 +27,6 @@ export class StaticPageComponent implements OnInit {
       });
     });
   }
-
   send(): void {
     this.error = '';
     this.api.post<{ message: string }>('/contact', {
