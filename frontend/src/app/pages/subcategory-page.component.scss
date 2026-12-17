@@ -1,0 +1,27 @@
+      .crumb {
+        margin-top: 20px;
+        font-size: 13px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+      }
+      .toolbar .select {
+        max-width: 200px;
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+      .small {
+        font-size: 13px;
+      }
+      .pager {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin: 26px 0;
+      }
+    

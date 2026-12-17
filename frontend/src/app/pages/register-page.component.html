@@ -1,0 +1,29 @@
+    <div class="container narrow">
+      <form class="card box" (ngSubmit)="submit()">
+        <h1>حساب جديد</h1>
+        <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+        <div class="field">
+          <label>الاسم</label>
+          <input class="input" name="name" [(ngModel)]="name" />
+        </div>
+        <div class="field">
+          <label>الإيميل</label>
+          <input class="input" name="email" [(ngModel)]="email" type="email" />
+        </div>
+        <div class="field">
+          <label>الموبايل</label>
+          <input class="input" name="phone" [(ngModel)]="phone" placeholder="01xxxxxxxxx" />
+        </div>
+        <div class="field">
+          <label>كلمة السر</label>
+          <input class="input" name="password" [(ngModel)]="password" type="password" />
+        </div>
+        <button class="btn wide" type="submit" [disabled]="loading">
+          {{ loading ? '...' : 'إنشاء الحساب' }}
+        </button>
+        <p class="muted small center">
+          عندك حساب؟ <a routerLink="/login">سجل دخول</a>
+        </p>
+      </form>
+    </div>
+  
